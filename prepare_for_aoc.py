@@ -143,8 +143,6 @@ def main():
     load_dotenv()
 
     login_url = "https://github.com/session"
-    email = os.getenv("EMAIL")
-    password = os.getenv("PASSWORD")
 
     now = dt.now()
     day_default = now.day if now.month == 12 and now.day <= 25 else 1
@@ -167,6 +165,12 @@ def main():
 
     create_files(start_year, years_count, start_day, days_count)
     if get_bool_input("Do you want to fetch the input data? (Y/n): "):
+        email = os.getenv("GITHUB_EMAIL")
+        password = os.getenv("GITHUB_PASSWORD")
+
+        if not email or not password:
+            raise RuntimeError("GITHUB_EMAIL or GITHUB_PASSWORD not set")
+
         get_input_data(
             login_url, email, password, start_year, years_count, start_day, days_count
         )
