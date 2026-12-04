@@ -70,16 +70,16 @@ def create_files(start_year: int, years_count: int, start_day: int, days_count: 
                     overwrite_all = overwrite
 
             if not os.path.exists(solution_file) or overwrite or overwrite_all:
-                with open(template_file, "r") as template, open(
-                    solution_file, "w"
-                ) as solution:
+                with (
+                    open(template_file, "r") as template,
+                    open(solution_file, "w") as solution,
+                ):
                     solution.write(template.read())
 
 
 def get_input_data(
-    login_url: str,
     email: str,
-    password: str,
+    cookie: str,
     start_year: int,
     years_count: int,
     start_day: int,
@@ -87,18 +87,7 @@ def get_input_data(
 ):
     session = requests.Session()
     session.headers["User-Agent"] = f"Private non-automated script by {email}"
-    req = session.get(login_url).text
-    html = BeautifulSoup(req, features="html.parser")
-    token = html.find("input", {"name": "authenticity_token"}).attrs["value"]
-
-    payload = {"login": email, "password": password, "authenticity_token": token}
-
-    # POST request to the login page
-    response = session.post(login_url, data=payload)
-    response.raise_for_status()
-
-    # AOC auth page.
-    session.get("https://adventofcode.com/auth/github")
+    session.cookies["session"] = cookie
 
     for year in range(start_year, start_year + years_count):
         for day in range(start_day, start_day + days_count):
@@ -142,8 +131,6 @@ def get_input_data(
 def main():
     load_dotenv()
 
-    login_url = "https://github.com/session"
-
     now = dt.now()
     day_default = now.day if now.month == 12 and now.day <= 25 else 1
 
@@ -165,15 +152,13 @@ def main():
 
     create_files(start_year, years_count, start_day, days_count)
     if get_bool_input("Do you want to fetch the input data? (Y/n): "):
-        email = os.getenv("GITHUB_EMAIL")
-        password = os.getenv("GITHUB_PASSWORD")
+        email = os.getenv("EMAIL")
+        cookie = os.getenv("AOC_SESSION")
 
-        if not email or not password:
-            raise RuntimeError("GITHUB_EMAIL or GITHUB_PASSWORD not set")
+        if not email or not cookie:
+            raise RuntimeError("EMAIL or AOC_SESSION (session cookie) not set")
 
-        get_input_data(
-            login_url, email, password, start_year, years_count, start_day, days_count
-        )
+        get_input_data(email, cookie, start_year, years_count, start_day, days_count)
 
 
 if __name__ == "__main__":
