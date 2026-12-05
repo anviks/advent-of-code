@@ -30,5 +30,5 @@ def part2():
 
 
 if __name__ == "__main__":
-    print(part1())
+    print(part1())  # 322 | 0.008 seconds
     print(part2())
