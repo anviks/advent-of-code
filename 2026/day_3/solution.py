@@ -27,9 +27,10 @@ def part1():
 @stopwatch
 def part2():
     grid = Grid(data)
+    cells = {cell for cell, val in grid.items() if val == "#"}
     squares = 0
 
-    for cell_1 in grid.find("#"):
+    for cell_1 in cells:
         for i in range(cell_1.row, grid.height):
             # Start from col+1 to avoid redundantly checking both 0 and 90 degree rotations
             for j in range(cell_1.column + 1, grid.width):
@@ -38,7 +39,7 @@ def part2():
                 cell_3 = cell_1 + diff.rotated_right
                 cell_4 = cell_3 + diff
 
-                if grid.get(cell_2) == grid.get(cell_3) == grid.get(cell_4) == "#":
+                if cell_2 in cells and cell_3 in cells and cell_4 in cells:
                     squares += 1
 
     return squares
@@ -46,4 +47,4 @@ def part2():
 
 if __name__ == "__main__":
     print(part1())  # 322   | 0.059 seconds
-    print(part2())  # 1281  | 10.28 seconds
+    print(part2())  # 1281  | 1.71 seconds
