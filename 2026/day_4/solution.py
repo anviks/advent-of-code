@@ -1,4 +1,3 @@
-from itertools import zip_longest
 from pathlib import Path
 from utils_anviks import stopwatch
 
@@ -9,8 +8,7 @@ file_path = Path(__file__).parent / file
 
 def evaluate_barcode(barcode: str):
     for i in range(1, len(barcode) + 1):
-        stuff = [barcode[j : j + i :] for j in range(0, len(barcode), i)]
-        if all(len({*x, "?"}) <= 2 for x in zip_longest(*stuff, fillvalue="?")):
+        if all(len({*barcode[j::i], "?"}) <= 2 for j in range(i)):
             return i
 
 
@@ -38,5 +36,5 @@ def part2():
 
 
 if __name__ == "__main__":
-    print(part1())  # 7874  | 0.007 seconds
-    print(part2())  # 1772  | 0.028 seconds
+    print(part1())  # 7874  | 0.005 seconds
+    print(part2())  # 1772  | 0.025 seconds
