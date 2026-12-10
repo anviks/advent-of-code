@@ -10,23 +10,13 @@ def evaluate_barcode(barcode: str):
     for i in range(1, len(barcode) + 1):
         if all(len({*barcode[j::i], "?"}) <= 2 for j in range(i)):
             return i
+    return 0
 
 
 @stopwatch
 def part1():
     barcodes = file_path.read_text().splitlines()
-    counter = 0
-
-    for barcode in barcodes:
-        unique_count = len(set(barcode))
-        if "?" in barcode and unique_count <= 2:
-            counter += 1
-            continue
-
-        if num := evaluate_barcode(barcode):
-            counter += num
-
-    return counter
+    return sum(evaluate_barcode(barcode) for barcode in barcodes)
 
 
 @stopwatch
