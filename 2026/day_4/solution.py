@@ -7,6 +7,13 @@ file0 = "example.txt"
 file_path = Path(__file__).parent / file
 
 
+def evaluate_barcode(barcode: str):
+    for i in range(1, len(barcode) + 1):
+        stuff = [barcode[j : j + i :] for j in range(0, len(barcode), i)]
+        if all(len(set(x) - {"?"}) <= 1 for x in zip_longest(*stuff, fillvalue="?")):
+            return i
+
+
 @stopwatch
 def part1():
     barcodes = file_path.read_text().splitlines()
@@ -18,13 +25,8 @@ def part1():
             counter += 1
             continue
 
-        for i in range(1, len(barcode) + 1):
-            stuff = [barcode[j : j + i :] for j in range(0, len(barcode), i)]
-            if all(
-                len(set(x) - {"?"}) <= 1 for x in zip_longest(*stuff, fillvalue="?")
-            ):
-                counter += i
-                break
+        if num := evaluate_barcode(barcode):
+            counter += num
 
     return counter
 
@@ -32,11 +34,7 @@ def part1():
 @stopwatch
 def part2():
     barcode: str = "".join(file_path.read_text().splitlines())
-
-    for i in range(1, len(barcode) + 1):
-        stuff = [barcode[j : j + i :] for j in range(0, len(barcode), i)]
-        if all(len(set(x) - {"?"}) <= 1 for x in zip_longest(*stuff, fillvalue="?")):
-            return i
+    return evaluate_barcode(barcode)
 
 
 if __name__ == "__main__":
